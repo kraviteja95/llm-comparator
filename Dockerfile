@@ -1,8 +1,11 @@
 FROM node:18-alpine
 
-# Install dependencies including Ollama
+# Install Ollama
 RUN apk add --no-cache curl zstd
 RUN curl -fsSL https://ollama.ai/install.sh | sh
+
+# Ensure ollama is on PATH
+ENV PATH="/usr/local/bin:${PATH}"
 
 WORKDIR /app
 
@@ -14,14 +17,13 @@ RUN npm install --production
 COPY server.js ./
 COPY public/ ./public/
 
-# Create start script
-RUN echo '#!/bin/sh\nollama serve &\nsleep 2\nnode server.js' > /app/start.sh && chmod +x /app/start.sh
-
 # Pull models at build time
-RUN ollama pull phi3:mini && ollama pull gemma:2b
+RUN /usr/local/bin/ollama pull phi3:mini && /usr/local/bin/ollama pull gemma:2b
 
-# Expose both ports - 3000 for Express, 11434 for Ollama
+# Create start script
+RUN echo '#!/bin/sh\n/usr/local/bin/ollama serve &\nsleep 2\nnode server.js' > /app/start.sh && chmod +x /app/start.sh
+
+# Expose both ports
 EXPOSE 3000 11434
 
-# Use the start script
 CMD ["/app/start.sh"]
