@@ -96,14 +96,14 @@ The **LLM Comparator** is a web application that lets users:
 
 ```text
 ┌─────────────────────────────────────────────────────┐
-│                    User Browser                      │
-│                   (localhost:3000)                    │
+│                    User Browser                     │
+│                   (localhost:3000)                  │
 └──────────────────────┬──────────────────────────────┘
                        │ HTTP requests
                        ▼
 ┌─────────────────────────────────────────────────────┐
-│                 Express.js Server                    │
-│                    (Port 3000)                        │
+│                 Express.js Server                   │
+│                    (Port 3000)                      │
 │                                                     │
 │  • Serves frontend (HTML/CSS/JS)                    │
 │  • Receives prompt + selected models                │
@@ -113,8 +113,8 @@ The **LLM Comparator** is a web application that lets users:
                        │ HTTP requests (port 11434)
                        ▼
 ┌─────────────────────────────────────────────────────┐
-│                   Ollama Server                      │
-│                    (Port 11434)                       │
+│                   Ollama Server                     │
+│                    (Port 11434)                     │
 │                                                     │
 │  phi3:mini → response 1                             │
 │  gemma:2b  → response 2                             │
