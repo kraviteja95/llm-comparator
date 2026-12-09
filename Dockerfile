@@ -3,9 +3,8 @@ FROM node:18-alpine
 # Install dependencies
 RUN apk add --no-cache curl zstd
 
-# Download and install Ollama manually
-RUN curl -fsSL https://ollama.com/download/ollama-linux-amd64 -o /usr/local/bin/ollama \
-    && chmod +x /usr/local/bin/ollama
+# Download and extract Ollama
+RUN curl -fsSL https://ollama.com/download/ollama-linux-amd64.tar.zst | tar xz -C /usr
 
 WORKDIR /app
 
@@ -18,10 +17,10 @@ COPY server.js ./
 COPY public/ ./public/
 
 # Pull models at build time
-RUN /usr/local/bin/ollama pull phi3:mini && /usr/local/bin/ollama pull gemma:2b
+RUN /usr/bin/ollama pull phi3:mini && /usr/bin/ollama pull gemma:2b
 
 # Create start script
-RUN echo '#!/bin/sh\n/usr/local/bin/ollama serve &\nsleep 2\nnode server.js' > /app/start.sh && chmod +x /app/start.sh
+RUN echo '#!/bin/sh\n/usr/bin/ollama serve &\nsleep 2\nnode server.js' > /app/start.sh && chmod +x /app/start.sh
 
 # Expose both ports
 EXPOSE 3000 11434
