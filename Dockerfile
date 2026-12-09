@@ -4,7 +4,9 @@ FROM node:18-alpine
 RUN apk add --no-cache curl zstd
 
 # Download and extract Ollama
-RUN curl -fsSL https://ollama.com/download/ollama-linux-amd64.tar.zst | tar xz -C /usr
+RUN curl -fsSL https://ollama.com/download/ollama-linux-amd64.tar.zst -o /tmp/ollama.tar.zst && \
+    tar --zstd -xf /tmp/ollama.tar.zst -C /usr && \
+    rm /tmp/ollama.tar.zst
 
 WORKDIR /app
 
