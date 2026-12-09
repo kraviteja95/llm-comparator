@@ -4,7 +4,7 @@ FROM node:18-alpine
 RUN apk add --no-cache curl zstd
 
 # Download and install Ollama manually
-RUN curl -fsSL https://ollama.ai/download/ollama-linux-amd64 -o /usr/local/bin/ollama \
+RUN curl -fsSL https://ollama.com/download/ollama-linux-amd64 -o /usr/local/bin/ollama \
     && chmod +x /usr/local/bin/ollama
 
 WORKDIR /app
