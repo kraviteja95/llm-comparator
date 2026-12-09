@@ -14,29 +14,28 @@
   - [What It Does](#what-it-does)
   - [Tech Stack](#tech-stack)
   - [Architecture Diagram](#architecture-diagram)
-  - [Architecture Overview](#architecture-overview)
-  - [User Flow](#11-user-flow)
+  - [User Flow](#user-flow)
 - [3. Architecture](#3-architecture)
   - [Components](#components)
-  - [Frontend](#211-frontend-publicindexhtml-publicstylecss-publicappjs)
-  - [Backend](#212-backend-serverjs)
-  - [Inference Layer (Ollama)](#213-inference-layer-ollama)
+    - [Frontend](#frontend-publicindexhtml-publicstylecss-publicappjs)
+    - [Backend](#backend-serverjs)
+    - [Inference Layer](#inference-layer-ollama)
 - [4. Design Decisions & Trade-offs](#4-design-decisions--trade-offs)
-  - [Why Ollama over Gradient AI API?](#31-why-ollama-over-gradient-ai-api)
-  - [Why Node.js / Express?](#32-why-nodejs--express)
-  - [Why Vanilla JS (No Framework)?](#33-why-vanilla-js-no-framework)
-  - [Why Side-by-Side Comparison?](#34-why-side-by-side-comparison)
-  - [Why CPU-Only Inference?](#35-why-cpu-only-inference)
-  - [Why Pull Models at Build Time?](#36-why-pull-models-at-build-time)
+  - [Why Ollama over Gradient AI API?](#41-why-ollama-over-gradient-ai-api)
+  - [Why Node.js / Express?](#42-why-nodejs--express)
+  - [Why Vanilla JS (No Framework)?](#43-why-vanilla-js-no-framework)
+  - [Why Side-by-Side Comparison?](#44-why-side-by-side-comparison)
+  - [Why CPU-Only Inference?](#45-why-cpu-only-inference)
+  - [Why Pull Models at Build Time?](#46-why-pull-models-at-build-time)
 - [5. How to Run](#5-how-to-run)
   - [Prerequisites](#prerequisites)
   - [Steps](#steps)
 - [6. Limitations of This PoC](#6-limitations-of-this-poc)
 - [7. Roadmap](#7-roadmap)
-  - [Short-term (1–3 months)](#61-short-term-13-months)
-  - [Mid-term (3–6 months)](#62-mid-term-36-months)
-  - [Long-term (6–12+ months)](#63-long-term-612-months)
-  - [Roadmap Visual Summary](#64-roadmap-visual-summary)
+  - [Short-term (1–3 months)](#71-short-term-13-months)
+  - [Mid-term (3–6 months)](#72-mid-term-36-months)
+  - [Long-term (6–12+ months)](#73-long-term-612-months)
+  - [Roadmap Visual Summary](#74-roadmap-visual-summary)
 - [8. Appendix](#8-appendix)
   - [UI Results](#a-ui-results)
   - [DigitalOcean Resources Used](#b-digitalocean-resources-used)
@@ -90,10 +89,6 @@ The **LLM Comparator** is a web application that lets users:
 
 ### Architecture Diagram
 
-# LLM Comparator
-
-## 1. Architecture Overview
-
 ```text
 ┌─────────────────────────────────────────────────────┐
 │                    User Browser                     │
@@ -122,7 +117,7 @@ The **LLM Comparator** is a web application that lets users:
 └─────────────────────────────────────────────────────┘
 ```
 
-### 1.1 User Flow
+### User Flow
 
 1. User opens the app → sees input field + model selector.
 2. User types a prompt → selects models (e.g., `phi3:mini`, `gemma:2b`).
@@ -133,24 +128,24 @@ The **LLM Comparator** is a web application that lets users:
 
 ---
 
-## 2. Architecture
+## 3. Architecture
 
-### 2.1 Components
+### Components
 
-#### 2.1.1 Frontend (`public/index.html`, `public/style.css`, `public/app.js`)
+#### Frontend (`public/index.html`, `public/style.css`, `public/app.js`)
 
 - A single-page application with a clean, responsive layout.
 - Model selector dropdown populated from available Ollama models.
 - "Compare" button triggers parallel API calls to the backend.
 - Response cards displayed in a grid layout, one per model.
 
-#### 2.1.2 Backend (`server.js`)
+#### Backend (`server.js`)
 
 - Express.js server serving both static files and API endpoints.
 - **`GET /api/models`** — Returns list of available Ollama models.
 - **`POST /api/compare`** — Accepts `{ models: [...], prompt: "..." }`, calls Ollama for each model in parallel using `Promise.all`, and returns all responses.
 
-#### 2.1.3 Inference Layer (Ollama)
+#### Inference Layer (Ollama)
 
 - Ollama runs as a background service on the Droplet.
 - Models (`phi3:mini`, `gemma:2b`) are pulled at build time.
@@ -159,9 +154,9 @@ The **LLM Comparator** is a web application that lets users:
 
 ---
 
-## 3. Design Decisions & Trade-offs
+## 4. Design Decisions & Trade-offs
 
-### 3.1 Why Ollama over Gradient AI API?
+### 4.1 Why Ollama over Gradient AI API?
 
 | Factor | Ollama (chosen) | Gradient AI API |
 |---|---|---|
@@ -173,7 +168,7 @@ The **LLM Comparator** is a web application that lets users:
 
 **Decision:** Ollama was chosen for the PoC because it can be installed and running in minutes with zero cost. For production, Gradient AI would likely be used for managed scaling and broader model access.
 
-### 3.2 Why Node.js / Express?
+### 4.2 Why Node.js / Express?
 
 - **Familiarity & Speed:** Quick to prototype and deploy.
 - **Async / Parallel:** `Promise.all` makes parallel model calls trivial.
@@ -181,7 +176,7 @@ The **LLM Comparator** is a web application that lets users:
 
 **Trade-off:** Node.js is not ideal for GPU-bound workloads. For a production system, a Python/FastAPI backend with async GPU inference would be more performant.
 
-### 3.3 Why Vanilla JS (No Framework)?
+### 4.3 Why Vanilla JS (No Framework)?
 
 - **Minimal dependencies** → faster build, smaller footprint.
 - **Quick to prototype** — no build step, no bundler.
@@ -189,7 +184,7 @@ The **LLM Comparator** is a web application that lets users:
 
 **Trade-off:** Not scalable for a large team or complex UI. React/Vue would be better for production.
 
-### 3.4 Why Side-by-Side Comparison?
+### 4.4 Why Side-by-Side Comparison?
 
 - **Lowest cognitive load** — users can immediately compare responses.
 - **No ranking bias** — presenting models alphabetically or by quality avoids anchoring.
@@ -197,7 +192,7 @@ The **LLM Comparator** is a web application that lets users:
 
 **Trade-off:** For many models, side-by-side becomes unwieldy. Pagination or tabbed views may be needed at scale.
 
-### 3.5 Why CPU-Only Inference?
+### 4.5 Why CPU-Only Inference?
 
 - The Droplet has no GPU (Shared AMD V5 with limited resources).
 - Small models (`phi3:mini`, `gemma:2b`) run acceptably on CPU.
@@ -205,7 +200,7 @@ The **LLM Comparator** is a web application that lets users:
 
 **Trade-off:** Performance is limited. Production should use GPU-enabled instances or Gradient AI's managed GPU infrastructure.
 
-### 3.6 Why Pull Models at Build Time?
+### 4.6 Why Pull Models at Build Time?
 
 - **Faster cold starts** — no waiting for downloads on first request.
 - **Predictable deployment** — models are baked into the environment.
@@ -214,7 +209,7 @@ The **LLM Comparator** is a web application that lets users:
 
 ---
 
-## 4. How to Run
+## 5. How to Run
 
 ### Prerequisites
 
@@ -250,7 +245,7 @@ node server.js
 
 ---
 
-## 5. Limitations of This PoC
+## 6. Limitations of This PoC
 
 This was built as a proof-of-concept within a 3–4 hour time window. Key limitations include:
 
@@ -265,9 +260,9 @@ This was built as a proof-of-concept within a 3–4 hour time window. Key limita
 
 ---
 
-## 6. Roadmap
+## 7. Roadmap
 
-### 6.1 Short-term (1–3 months)
+### 7.1 Short-term (1–3 months)
 
 | Feature | Description | Priority |
 |---|---|---|
@@ -278,7 +273,7 @@ This was built as a proof-of-concept within a 3–4 hour time window. Key limita
 | Usage Analytics | Track which models are selected most, average response times | 🟡 Medium |
 | Model Tags & Categories | Tag models by size, speed, quality, license for easier filtering | 🟢 Low |
 
-### 6.2 Mid-term (3–6 months)
+### 7.2 Mid-term (3–6 months)
 
 | Feature | Description | Priority |
 |---|---|---|
@@ -289,7 +284,7 @@ This was built as a proof-of-concept within a 3–4 hour time window. Key limita
 | Response Export | Export comparisons as PDF, Markdown, or JSON | 🟡 Medium |
 | Model Performance Dashboard | Historical charts showing latency, quality, and cost trends per model | 🟢 Low |
 
-### 6.3 Long-term (6–12+ months)
+### 7.3 Long-term (6–12+ months)
 
 | Feature | Description | Priority |
 |---|---|---|
@@ -301,7 +296,7 @@ This was built as a proof-of-concept within a 3–4 hour time window. Key limita
 | Real-time Monitoring & Alerts | Monitor model health, latency, and error rates with alerting | 🟢 Low |
 | Mobile App | Native iOS/Android app for on-the-go model comparison | 🟢 Low |
 
-### 6.4 Roadmap Visual Summary
+### 7.4 Roadmap Visual Summary
 
 ```text
 Month 0 (Now)     Month 1–3         Month 3–6           Month 6–12+
@@ -321,7 +316,7 @@ Month 0 (Now)     Month 1–3         Month 3–6           Month 6–12+
 
 ---
 
-## 7. Appendix
+## 8. Appendix
 
 ### A. UI Results
 
