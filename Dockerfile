@@ -1,11 +1,11 @@
 FROM node:18-alpine
 
-# Install Ollama
+# Install dependencies
 RUN apk add --no-cache curl zstd
-RUN curl -fsSL https://ollama.ai/install.sh | sh
 
-# Ensure ollama is on PATH
-ENV PATH="/usr/local/bin:${PATH}"
+# Download and install Ollama manually
+RUN curl -fsSL https://ollama.ai/download/ollama-linux-amd64 -o /usr/local/bin/ollama \
+    && chmod +x /usr/local/bin/ollama
 
 WORKDIR /app
 
